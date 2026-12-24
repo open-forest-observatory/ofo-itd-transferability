@@ -45,9 +45,6 @@ predict_trees_from_chm <- function(chm, lmf_a, lmf_b, lmf_c, lmf_diam_min, lmf_d
   return(ttops)
 }
 
-
-
-
 # Load CHM
 chm = rast(CHM_FILEPATH)
 
