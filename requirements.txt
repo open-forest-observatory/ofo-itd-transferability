@@ -1,0 +1,3 @@
+universal-pathlib
+s3fs
+certifi  # botocore's own certificate list lacks the one Jetstream2 uses
