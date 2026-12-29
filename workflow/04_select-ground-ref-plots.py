@@ -12,21 +12,45 @@ trees = gpd.read_file(paths.GROUND_REF_TREES)
 
 
 # Require plot area > 0.1 ha (1000 sq m), height measured (> 90% of live trees have
-# height), (min_ht <=5 OR min_ht_ohvis <= 5), exhaustive_survey = True, includes_snags =
+# height), (min_ht <=5 or min_ht_ohvis <= 5 OR min_dbh <= 5), exhaustive_survey = True, includes_snags =
 # True, withhold_from_training=False, (num_ohvis_trees_excluded==0 or empty OR min_ht
-# <=5)
+# <=5), and percent hardwood <= 30% (among trees taller than 15 m).
 #
 # Two sets of plots are identified, which differ in their tree size and height criteria:
-# - strict: as above, except that min_dbh <= 5 overrides the min_ht requirement
+# - strict: as above
 # - loose: min_ht <= 10 OR min_dbh < 11.5. This doesn't use min_ht_ohvis, so
 #   num_ohvis_trees_excluded doesn't matter. Allometric heights are accepted for trees
 #   without a measured height.
+#
+# Both sets also require that <= 30% of trees taller than 15 m (live or dead, using
+# allometric height where there is no measured height) are hardwoods.
 MIN_PLOT_AREA_HA = 0.1
 MIN_PROP_LIVE_WITH_HEIGHT = 0.9
 STRICT_MAX_MIN_HT = 5
 STRICT_MAX_MIN_DBH = 5
 LOOSE_MAX_MIN_HT = 10
 LOOSE_MIN_DBH_BELOW = 11.5
+MAX_PROP_HARDWOOD = 0.3
+HARDWOOD_MIN_HT = 15
+
+# Hardwood species codes among the trees taller than HARDWOOD_MIN_HT in any plot.
+# Any code not listed here, including unknown species, counts as not hardwood.
+HARDWOOD_SPECIES = [
+    "ACMA3",  # Acer macrophyllum, bigleaf maple
+    "ALRU2",  # Alnus rubra, red alder
+    "ARME",  # Arbutus menziesii, Pacific madrone
+    "CONU4",  # Cornus nuttallii, Pacific dogwood
+    "FRLA",  # Fraxinus latifolia, Oregon ash
+    "NODE3",  # Notholithocarpus densiflorus, tanoak
+    "PREM",  # Prunus emarginata, bitter cherry
+    "QUCH2",  # Quercus chrysolepis, canyon live oak
+    "QUDE",  # Quercus sp. (deciduous)
+    "QUEV",  # Quercus sp. (evergreen)
+    "QUGA4",  # Quercus garryana, Oregon white oak
+    "QUKE",  # Quercus kelloggii, California black oak
+    "SASC",  # Salix scouleriana, Scouler's willow
+    "UMCA",  # Umbellularia californica, California bay
+]
 
 # Proportion of each plot's live trees that have a height: measured only, or measured or
 # allometric. Plots with no trees recorded as live get NaN, which fails the filter.
@@ -40,12 +64,22 @@ plots["prop_live_with_any_height"] = plots["plot_id"].map(
     has_any.groupby(live_trees["plot_id"]).mean()
 )
 
+# Proportion of each plot's tall trees that are hardwoods. Plots with no tall trees get
+# NaN, which fails the filter.
+height_any = trees["height"].fillna(trees["height_allometric"])
+tall_trees = trees[height_any > HARDWOOD_MIN_HT]
+is_hardwood = tall_trees["species_code"].isin(HARDWOOD_SPECIES)
+plots["prop_hardwood"] = plots["plot_id"].map(
+    is_hardwood.groupby(tall_trees["plot_id"]).mean()
+)
+
 # Criteria that apply to both sets
 shared_criteria = {
     "area": plots["plot_area_ha"] > MIN_PLOT_AREA_HA,
     "exhaustive_survey": plots["exhaustive_survey"],
     "includes_snags": plots["includes_snags"],
     "not_withheld": ~plots["withhold_from_training"],
+    "hardwood": plots["prop_hardwood"] <= MAX_PROP_HARDWOOD,
 }
 
 # Tree height and size criteria. A missing min_ht, min_ht_ohvis, or min_dbh counts as
