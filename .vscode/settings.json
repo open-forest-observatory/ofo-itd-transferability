@@ -1,0 +1,22 @@
+{
+  "[r]": {
+    "editor.defaultFormatter": "Posit.air-vscode",
+    "editor.formatOnSave": true,
+    "editor.rulers": [80],
+    // Keep in sync with line-width in air.toml
+    "rewrap.wrappingColumn": 80
+  },
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.organizeImports.ruff": "explicit"
+    },
+    "editor.rulers": [88],
+    // Keep in sync with line-length in ruff.toml
+    "rewrap.wrappingColumn": 88
+  },
+  // Rewrap comments on demand with Alt+Q. On-save rewrapping would also merge
+  // consecutive lines of commented-out code.
+  "rewrap.onSave": false
+}

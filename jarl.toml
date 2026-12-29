@@ -1,0 +1,4 @@
+# R linting (Jarl): https://jarl.etiennebacher.com/reference/config-file
+
+[lint]
+# Default rule set. Add rules with `extend-select`, drop them with `ignore`.

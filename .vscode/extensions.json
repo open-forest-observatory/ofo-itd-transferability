@@ -1,0 +1,8 @@
+{
+  "recommendations": [
+    "posit.air-vscode",
+    "etiennebacher.jarl-vscode",
+    "charliermarsh.ruff",
+    "dnut.rewrap-revived"
+  ]
+}

@@ -1,0 +1,8 @@
+# R formatting (Air): https://posit-dev.github.io/air/configuration.html
+
+[format]
+line-width = 80
+indent-width = 2
+# Rewrites `x <- 1` to `x = 1`. Use "arrow" for the reverse, or "preserve" to
+# leave assignments as typed.
+assignment-style = "equal"
