@@ -118,3 +118,7 @@ plots["in_loose_set"] = apply_criteria("Loose set", shared_criteria | loose_crit
 # Keep plots in either set; use the in_strict_set and in_loose_set columns to subset
 selected_plots = plots[plots["in_strict_set"] | plots["in_loose_set"]]
 print(f"\nSelected plots (either set): {len(selected_plots)}")
+
+# Write selected plots
+paths.SELECTED_PLOTS.parent.mkdir(parents=True, exist_ok=True)
+selected_plots.to_file(paths.SELECTED_PLOTS)

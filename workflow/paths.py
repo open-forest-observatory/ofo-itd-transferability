@@ -22,7 +22,6 @@ S3_BUCKET_PUBLIC = UPath(
     endpoint_url="https://js2.jetstream-cloud.org:8001",
 )
 
-# Inputs
 GROUND_REF_PLOTS = (
     DATA_DIR
     / "0_inputs-provided"
@@ -36,5 +35,12 @@ GROUND_REF_TREES = (
     / "ofo_ground-reference_trees.gpkg"
 )
 
-# Outputs
-SELECTED_PLOTS = DATA_DIR / "ground-ref" / "selected-plots.gpkg"
+SELECTED_PLOTS = (
+    DATA_DIR / "1_selected-datasets" / "ground-reference" / "selected-plots.gpkg"
+)
+
+SELECTED_DRONE = DATA_DIR / "1_selected-datasets" / "drone" / "selected-missions.gpkg"
+
+SELECTED_PAIRS = (
+    DATA_DIR / "1_selected-datasets" / "pairs" / "selected-drone-ground-pairs.gpkg"
+)
