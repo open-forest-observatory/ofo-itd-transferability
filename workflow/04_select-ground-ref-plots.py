@@ -18,6 +18,7 @@ trees = gpd.read_file(paths.GROUND_REF_TREES)
 MIN_PLOT_AREA_HA = 0.1
 MIN_PROP_LIVE_WITH_HEIGHT = 0.9
 MAX_MIN_HT = 5
+MAX_MIN_DBH = 5
 
 # Proportion of each plot's live trees that have a measured (not allometric) height.
 # Plots with no trees recorded as live get NaN, which fails the filter.
@@ -25,11 +26,14 @@ live_trees = trees[trees["live_dead"] == "L"]
 prop_with_height = live_trees["height"].notna().groupby(live_trees["plot_id"]).mean()
 plots["prop_live_with_height"] = plots["plot_id"].map(prop_with_height)
 
-# A missing min_ht or min_ht_ohvis counts as not meeting the height threshold
+# A missing min_ht, min_ht_ohvis, or min_dbh counts as not meeting its threshold
 criteria = {
     "area": plots["plot_area_ha"] > MIN_PLOT_AREA_HA,
     "height_measured": plots["prop_live_with_height"] > MIN_PROP_LIVE_WITH_HEIGHT,
-    "min_ht": (plots["min_ht"] <= MAX_MIN_HT) | (plots["min_ht_ohvis"] <= MAX_MIN_HT),
+    # A small enough min_dbh overrides the minimum height requirement
+    "min_ht_or_dbh": (plots["min_ht"] <= MAX_MIN_HT)
+    | (plots["min_ht_ohvis"] <= MAX_MIN_HT)
+    | (plots["min_dbh"] <= MAX_MIN_DBH),
     "exhaustive_survey": plots["exhaustive_survey"],
     "includes_snags": plots["includes_snags"],
     "not_withheld": ~plots["withhold_from_training"],
