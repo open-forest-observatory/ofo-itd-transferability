@@ -19,6 +19,7 @@ from upath import UPath
 DATA_DIR = Path("/ofo-share/project-data/ofo-itd-transferability_data")
 S3_BUCKET_PUBLIC = UPath(
     "s3://ofo-public/",
+    anon=True,
     endpoint_url="https://js2.jetstream-cloud.org:8001",
 )
 
@@ -33,6 +34,10 @@ GROUND_REF_TREES = (
     / "0_inputs-provided"
     / "ground-reference"
     / "ofo_ground-reference_trees.gpkg"
+)
+
+DRONE_MISSIONS = (
+    S3_BUCKET_PUBLIC / "drone" / "missions_03" / "metadata-missions-compiled.gpkg"
 )
 
 SELECTED_PLOTS = (
