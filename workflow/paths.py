@@ -57,3 +57,12 @@ SELECTED_PAIRS = (
 
 # Metadata of the subset of images for each selected pair, in <mission_id>_<plot_id>/
 MISSION_SUBSETS = S3_BUCKET_PUBLIC_WRITE / "drone" / "mission-subsets_01"
+
+# Photogrammetry settings to compare, one config-<config_id>.yml for each
+PHOTOGRAMMETRY_BASE_CONFIGS = Path(__file__).parents[1] / "photogrammetry-configs"
+
+# Photogrammetry configs to run, in config-<config_id>/<mission_id>_<plot_id>.yml. This
+# has to be within /ofo-share/argo-data, which the Argo cluster mounts as /data.
+PHOTOGRAMMETRY_CONFIGS = Path(
+    "/ofo-share/argo-data/argo-input/ofo-itd-transferability/photogrammetry-configs"
+)
