@@ -13,8 +13,8 @@ trees = gpd.read_file(paths.GROUND_REF_TREES)
 
 # Require plot area > 0.1 ha (1000 sq m), height measured (> 90% of live trees have
 # height), (min_ht <=5 or min_ht_ohvis <= 5 OR min_dbh <= 5), exhaustive_survey = True, includes_snags =
-# True, withhold_from_training=False, (num_ohvis_trees_excluded==0 or empty OR min_ht
-# <=5), and percent hardwood <= 30% (among trees taller than 15 m).
+# True, withhold_from_training=False, and (num_ohvis_trees_excluded==0 or empty OR min_ht
+# <=5).
 #
 # Two sets of plots are identified, which differ in their tree size and height criteria:
 # - strict: as above
@@ -22,32 +22,50 @@ trees = gpd.read_file(paths.GROUND_REF_TREES)
 #   num_ohvis_trees_excluded doesn't matter. Allometric heights are accepted for trees
 #   without a measured height.
 #
-# Both sets also require that <= 30% of trees taller than 15 m (live or dead, using
-# allometric height where there is no measured height) are hardwoods.
+# Both sets also exclude the plots in EXCLUDED_PLOTS.
 MIN_PLOT_AREA_HA = 0.1
 MIN_PROP_LIVE_WITH_HEIGHT = 0.9
 STRICT_MAX_MIN_HT = 5
 STRICT_MAX_MIN_DBH = 5
 LOOSE_MAX_MIN_HT = 10
 LOOSE_MIN_DBH_BELOW = 11.5
-MAX_PROP_HARDWOOD = 0.3
-HARDWOOD_MIN_HT = 15
 
-# Hardwood species codes among the trees taller than HARDWOOD_MIN_HT in any plot.
-# Any code not listed here, including unknown species, counts as not hardwood.
+# Plots excluded by ID because they are the wrong forest type
+EXCLUDED_PLOTS = [
+    "0084",  # Oak woodland
+]
+
+# Hardwood species codes in the tree data, excluding shrubs. Any code not listed here,
+# including unknown species, counts as not hardwood.
 HARDWOOD_SPECIES = [
+    "ACCI",  # Acer circinatum, vine maple
     "ACMA3",  # Acer macrophyllum, bigleaf maple
+    "ACNE2",  # Acer negundo, boxelder
+    "ACRU",  # Acer rubrum, red maple
+    "AECA",  # Aesculus californica, California buckeye
     "ALRU2",  # Alnus rubra, red alder
+    "AMAL2",  # Amelanchier alnifolia, Saskatoon serviceberry
     "ARME",  # Arbutus menziesii, Pacific madrone
+    "BEOC",  # Betula occidentalis, water birch
+    "CELE",  # Cercocarpus ledifolius, curl-leaf mountain mahogany
     "CONU4",  # Cornus nuttallii, Pacific dogwood
     "FRLA",  # Fraxinus latifolia, Oregon ash
+    "FRPU7",  # Frangula purshiana, cascara
     "NODE3",  # Notholithocarpus densiflorus, tanoak
+    "POBAT",  # Populus balsamifera ssp. trichocarpa, black cottonwood
+    "POTR5",  # Populus tremuloides, quaking aspen
     "PREM",  # Prunus emarginata, bitter cherry
+    "QUAG",  # Quercus agrifolia, coast live oak
     "QUCH2",  # Quercus chrysolepis, canyon live oak
     "QUDE",  # Quercus sp. (deciduous)
+    "QUDO",  # Quercus douglasii, blue oak
     "QUEV",  # Quercus sp. (evergreen)
+    "QUEXMO",  # Quercus x moreha, oracle oak
     "QUGA4",  # Quercus garryana, Oregon white oak
     "QUKE",  # Quercus kelloggii, California black oak
+    "QUWI2",  # Quercus wislizeni, interior live oak
+    "RHPU",  # Rhamnus purshiana, cascara (synonym of FRPU7)
+    "SALIX",  # Salix sp., willow
     "SASC",  # Salix scouleriana, Scouler's willow
     "UMCA",  # Umbellularia californica, California bay
 ]
@@ -64,14 +82,16 @@ plots["prop_live_with_any_height"] = plots["plot_id"].map(
     has_any.groupby(live_trees["plot_id"]).mean()
 )
 
-# Proportion of each plot's tall trees that are hardwoods. Plots with no tall trees get
-# NaN, which fails the filter.
+# Proportion of each plot's trees taller than 10 m and 20 m (live or dead, using
+# allometric height where there is no measured height) that are hardwoods. These are
+# informational, not used for filtering. Plots with no trees above the height get NaN.
 height_any = trees["height"].fillna(trees["height_allometric"])
-tall_trees = trees[height_any > HARDWOOD_MIN_HT]
-is_hardwood = tall_trees["species_code"].isin(HARDWOOD_SPECIES)
-plots["prop_hardwood"] = plots["plot_id"].map(
-    is_hardwood.groupby(tall_trees["plot_id"]).mean()
-)
+for min_ht in [10, 20]:
+    tall_trees = trees[height_any > min_ht]
+    is_hardwood = tall_trees["species_code"].isin(HARDWOOD_SPECIES)
+    plots[f"prop_hw_gt_{min_ht}m"] = plots["plot_id"].map(
+        is_hardwood.groupby(tall_trees["plot_id"]).mean()
+    )
 
 # Criteria that apply to both sets
 shared_criteria = {
@@ -79,7 +99,7 @@ shared_criteria = {
     "exhaustive_survey": plots["exhaustive_survey"],
     "includes_snags": plots["includes_snags"],
     "not_withheld": ~plots["withhold_from_training"],
-    "hardwood": plots["prop_hardwood"] <= MAX_PROP_HARDWOOD,
+    "not_excluded_by_id": ~plots["plot_id"].isin(EXCLUDED_PLOTS),
 }
 
 # Tree height and size criteria. A missing min_ht, min_ht_ohvis, or min_dbh counts as
