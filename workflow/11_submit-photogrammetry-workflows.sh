@@ -1,4 +1,4 @@
-for ID in 02 03 04 05 06 07 08 09; do
+for ID in 01 02 03 04 05 06 07 08 09; do
   argo submit -n argo argo-workflows/metashape-workflow.yaml \
     --name "itd-transferability-$ID" \
     -p CONFIG_LIST="$CONFIGS/config-$ID/config-list-reduced.txt" \
